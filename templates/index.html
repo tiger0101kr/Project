@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>데이터 대시보드</title>
+    <link href="https://unpkg.com/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/chart.js@3.7.1/dist/chart.min.js"></script>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #e8f1ff 0%, #f8f9ff 50%, #ffffff 100%);
+            color: #111827;
+        }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top, rgba(255,255,255,0.95), rgba(233,241,255,0.85) 35%), linear-gradient(180deg, #e8f1ff 0%, #f8f9ff 40%, #ffffff 100%);
+        }
+        .app-shell {
+            padding: 24px 16px 32px;
+        }
+        .dashboard-header {
+            max-width: 960px;
+            margin: 0 auto 24px;
+            padding: 20px 22px;
+            border-radius: 32px;
+            background: rgba(255,255,255,0.92);
+            box-shadow: 0 24px 54px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(255,255,255,0.75);
+            backdrop-filter: blur(18px);
+        }
+        .dashboard-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.04em;
+        }
+        .dashboard-subtitle {
+            color: #5b6a8a;
+            font-size: 1rem;
+            margin-bottom: 0;
+        }
+        .glass-card {
+            border-radius: 30px;
+            background: rgba(255,255,255,0.82);
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
+            backdrop-filter: blur(16px);
+            padding: 20px;
+        }
+        .glass-card + .glass-card {
+            margin-top: 20px;
+        }
+        .upload-dropzone {
+            border: 2px dashed rgba(59, 130, 246, 0.45);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            color: #475569;
+            background: rgba(249, 250, 252, 0.95);
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .upload-dropzone.dragover {
+            background: rgba(59, 130, 246, 0.08);
+            border-color: rgba(37, 99, 235, 0.7);
+        }
+        .form-label {
+            font-size: 0.95rem;
+            color: #4b5563;
+        }
+        .form-select,
+        .form-control,
+        .btn {
+            border-radius: 22px;
+        }
+        .form-select,
+        .form-control {
+            background: rgba(247, 249, 255, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.18);
+        }
+        .btn-success {
+            background-color: #10b981;
+            border-color: #10b981;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.18);
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+        .table-responsive {
+            border-radius: 24px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            background: rgba(249, 250, 252, 0.95);
+        }
+        .table-responsive table {
+            min-width: 1100px;
+        }
+        table {
+            margin-bottom: 0;
+        }
+        table thead th {
+            background: rgba(59, 130, 246, 0.08);
+            color: #1f2937;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        table tbody tr:hover {
+            background: rgba(59, 130, 246, 0.07);
+        }
+        .chart-card {
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #combinedChart {
+            width: 100% !important;
+            min-height: 360px;
+        }
+        .unit-row {
+            border-radius: 20px;
+            background: rgba(247, 249, 255, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            padding: 14px 16px;
+        }
+        .unit-row + .unit-row {
+            margin-top: 12px;
+        }
+        .unit-label {
+            font-weight: 600;
+            color: #111827;
+        }
+        .unit-required {
+            margin-left: 6px;
+            font-size: 0.88rem;
+            color: #2563eb;
+        }
+        .unit-specs div {
+            margin-top: 4px;
+        }
+        .alert-info {
+            background: rgba(219, 234, 254, 0.9);
+            border-color: rgba(191, 219, 254, 0.8);
+            color: #1e3a8a;
+            border-radius: 20px;
+        }
+        @media (max-width: 992px) {
+            .app-shell {
+                padding: 16px 10px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="dashboard-header mx-auto">
+            <p class="dashboard-subtitle mb-2">iPhone 스타일 대시보드</p>
+            <h1 class="dashboard-title">설비Unit단가 분석</h1>
+        </div>
+
+        <div class="mx-auto" style="max-width: 1160px;">
+            <div class="glass-card">
+                <div class="section-title">데이터 업로드</div>
+                <form method="post" enctype="multipart/form-data" id="upload-form">
+                    <div class="mb-3">
+                        <div class="upload-dropzone" id="upload-dropzone">
+                            <div>
+                                <strong>엑셀 파일을 드래그 앤 드롭하세요</strong>
+                                <p class="mb-0">또는 버튼을 눌러 파일을 선택하세요 (.xlsx, .xls)</p>
+                            </div>
+                        </div>
+                        <input type="file" name="excel_file" id="excel-file" accept=".xlsx,.xls" hidden>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary" id="browse-button">파일 선택</button>
+                        <button type="submit" class="btn btn-success">업로드</button>
+                        <div id="upload-filename" class="align-self-center text-muted"></div>
+                    </div>
+                    {% if upload_message %}
+                    <div class="alert alert-info mt-3">{{ upload_message }}</div>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="glass-card mt-4">
+                <div class="section-title">조회 조건</div>
+                <form method="post" class="row g-3">
+                    <div class="col-sm-6 col-md-4 col-lg-2">
+                        <label for="project" class="form-label">프로젝트명</label>
+                        <select name="project" id="project" class="form-select">
+                            <option value="">전체</option>
+                            {% for proj in filter_options.projects %}
+                            <option value="{{ proj }}" {% if proj == selected_filters.get('프로젝트') %}selected{% endif %}>{{ proj }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-2">
+                        <label for="process" class="form-label">공정</label>
+                        <select name="process" id="process" class="form-select">
+                            <option value="">전체</option>
+                            {% for proc in filter_options.processes %}
+                            <option value="{{ proc }}" {% if proc == selected_filters.get('공정') %}selected{% endif %}>{{ proc }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-2">
+                        <label for="equipment" class="form-label">설비</label>
+                        <select name="equipment" id="equipment" class="form-select">
+                            <option value="">전체</option>
+                            {% for eq in filter_options.equipments %}
+                            <option value="{{ eq }}" {% if eq == selected_filters.get('설비') %}selected{% endif %}>{{ eq }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-2">
+                        <label for="line" class="form-label">라인</label>
+                        <select name="line" id="line" class="form-select">
+                            <option value="">전체</option>
+                            {% for ln in filter_options.lines %}
+                            <option value="{{ ln }}" {% if ln == selected_filters.get('라인') %}selected{% endif %}>{{ ln }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-2">
+                        <label for="maker" class="form-label">메이커</label>
+                        <select name="maker" id="maker" class="form-select">
+                            <option value="">전체</option>
+                            {% for mk in filter_options.makers %}
+                            <option value="{{ mk }}" {% if mk == selected_filters.get('메이커') %}selected{% endif %}>{{ mk }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-4 col-lg-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">조회</button>
+                    </div>
+                </form>
+                {% if query_message %}
+                <div class="alert alert-info mt-3">{{ query_message }}</div>
+                {% endif %}
+            </div>
+
+            <div class="glass-card mt-4">
+                <div class="section-title">데이터 표</div>
+                <div class="table-responsive" style="max-height: 380px;">
+                    {% if show_data and table %}
+                    {{ table|safe }}
+                    {% else %}
+                    <div class="p-5 text-center text-muted">
+                        <div>조회 버튼을 눌러 데이터 표를 표시하세요.</div>
+                        <div class="mt-2">엑셀 업로드 후 조회 조건을 선택하면 결과가 나타납니다.</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="glass-card mt-4">
+                <div class="section-title">금액 그래프</div>
+                <div class="mb-3">
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <div class="fw-semibold">X축 선택</div>
+                        <div class="form-check">
+                            <input class="form-check-input chart-axis" type="checkbox" id="axis-project" value="프로젝트" checked>
+                            <label class="form-check-label" for="axis-project">프로젝트</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input chart-axis" type="checkbox" id="axis-unit" value="유닛" checked>
+                            <label class="form-check-label" for="axis-unit">유닛</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input chart-axis" type="checkbox" id="axis-equipment" value="설비">
+                            <label class="form-check-label" for="axis-equipment">설비</label>
+                        </div>
+                    </div>
+                    <div class="form-text mt-2">프로젝트 / 유닛 / 설비 중 최대 2개를 골라서 X축을 구성할 수 있습니다.</div>
+                </div>
+                <div class="chart-card">
+                    <canvas id="combinedChart" style="display: none;"></canvas>
+                    <div id="combined-chart-placeholder" class="p-5 text-center text-muted" style="display: none;">
+                        그래프를 보려면 조회 버튼을 눌러 데이터를 로드하세요.
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card mt-4">
+                <div class="section-title">금액 산출</div>
+                <div class="mb-3">
+                    <label for="select-equipment" class="form-label">설비 선택</label>
+                    <select id="select-equipment" class="form-select">
+                        <option value="">설비 선택</option>
+                        {% for eq in filter_options.equipments %}
+                        <option value="{{ eq }}">{{ eq }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div id="unit-selection" class="mb-3" style="display: none;">
+                    <h5 class="section-title">유닛 선택 및 수량 입력</h5>
+                    <div id="unit-list"></div>
+                    <button type="button" id="calc-total-btn" class="btn btn-success mt-3">총합 계산</button>
+                    <div class="mt-3 alert alert-info">
+                        <strong>총합 금액: <span id="total-amount">0</span></strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const combinedChartCanvas = document.getElementById('combinedChart');
+        const combinedChartPlaceholder = document.getElementById('combined-chart-placeholder');
+        const rawData = {{ raw_data|tojson }};
+        const chartAxes = document.querySelectorAll('.chart-axis');
+        let combinedChart = null;
+
+        function getSelectedAxes() {
+            return Array.from(chartAxes)
+                .filter(axis => axis.checked)
+                .map(axis => axis.value);
+        }
+
+        function aggregateData(axes) {
+            const result = {};
+            rawData.forEach(row => {
+                const keyParts = axes.map(axis => row[axis] || '알 수 없음');
+                const key = keyParts.join(' / ');
+                const amount = parseFloat(row['금액']) || 0;
+                result[key] = (result[key] || 0) + amount;
+            });
+            return result;
+        }
+
+        function renderCombinedChart() {
+            const axes = getSelectedAxes();
+            if (!axes.length) {
+                combinedChartCanvas.style.display = 'none';
+                combinedChartPlaceholder.textContent = 'X축 항목을 최소 1개 이상 선택하세요.';
+                combinedChartPlaceholder.style.display = 'flex';
+                return;
+            }
+
+            const aggregated = aggregateData(axes);
+            const labels = Object.keys(aggregated);
+            const values = Object.values(aggregated);
+
+            if (!labels.length) {
+                combinedChartCanvas.style.display = 'none';
+                combinedChartPlaceholder.textContent = '표시할 데이터가 없습니다. 조회를 먼저 실행하세요.';
+                combinedChartPlaceholder.style.display = 'flex';
+                return;
+            }
+
+            combinedChartPlaceholder.style.display = 'none';
+            combinedChartCanvas.style.display = 'block';
+
+            const ctx = combinedChartCanvas.getContext('2d');
+            const chartConfig = {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: '금액 (막대)',
+                            data: values,
+                            backgroundColor: 'rgba(59, 130, 246, 0.22)',
+                            borderColor: 'rgba(37, 99, 235, 0.9)',
+                            borderWidth: 2,
+                            borderRadius: 12,
+                            barThickness: 28,
+                        },
+                        {
+                            type: 'line',
+                            label: '금액 (선)',
+                            data: values,
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            borderColor: 'rgba(16, 185, 129, 0.9)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#334155'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#334155'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#334155'
+                            },
+                            grid: {
+                                color: 'rgba(148, 163, 184, 0.2)'
+                            }
+                        }
+                    }
+                }
+            };
+
+            if (combinedChart) {
+                combinedChart.destroy();
+            }
+            combinedChart = new Chart(ctx, chartConfig);
+        }
+
+        chartAxes.forEach(axis => {
+            axis.addEventListener('change', () => {
+                const checked = Array.from(chartAxes).filter(a => a.checked);
+                if (checked.length > 2) {
+                    axis.checked = false;
+                    return;
+                }
+                renderCombinedChart();
+            });
+        });
+
+        if (rawData.length) {
+            renderCombinedChart();
+        }
+
+        const uploadDropzone = document.getElementById('upload-dropzone');
+        const excelFileInput = document.getElementById('excel-file');
+        const browseButton = document.getElementById('browse-button');
+        const uploadFilename = document.getElementById('upload-filename');
+
+        browseButton.addEventListener('click', () => excelFileInput.click());
+        uploadDropzone.addEventListener('click', () => excelFileInput.click());
+
+        excelFileInput.addEventListener('change', () => {
+            uploadFilename.textContent = excelFileInput.files.length ? excelFileInput.files[0].name : '';
+        });
+
+        uploadDropzone.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            uploadDropzone.classList.add('dragover');
+        });
+
+        uploadDropzone.addEventListener('dragleave', () => {
+            uploadDropzone.classList.remove('dragover');
+        });
+
+        uploadDropzone.addEventListener('drop', (event) => {
+            event.preventDefault();
+            uploadDropzone.classList.remove('dragover');
+            const files = event.dataTransfer.files;
+            if (files.length) {
+                excelFileInput.files = files;
+                uploadFilename.textContent = files[0].name;
+            }
+        });
+
+        const unitsByEquipment = {{ filter_options.units_by_equipment|tojson }};
+        const unitPrices = {'Unit A': 100, 'Unit B': 200, 'Unit C': 150, 'Unit D': 50, 'Unit E': 250};
+        const unitSelection = document.getElementById('unit-selection');
+        const unitList = document.getElementById('unit-list');
+        const calcTotalBtn = document.getElementById('calc-total-btn');
+        const totalAmount = document.getElementById('total-amount');
+
+        const selectEquipment = document.getElementById('select-equipment');
+        selectEquipment.addEventListener('change', () => {
+            const selectedEq = selectEquipment.value;
+            if (selectedEq && unitsByEquipment[selectedEq]) {
+                const units = unitsByEquipment[selectedEq];
+                unitList.innerHTML = '';
+                units.forEach(unit => {
+                    const price = unitPrices[unit.name] || 100;
+                    const unitRow = document.createElement('div');
+                    unitRow.className = 'row gx-3 gy-2 align-items-center unit-row';
+                    const specItems = Object.entries(unit.specs)
+                        .filter(([, value]) => value)
+                        .map(([key, value]) => `<div><strong>${key}:</strong> ${value}</div>`)
+                        .join('');
+                    unitRow.innerHTML = `
+                        <div class="col-auto">
+                            <input type="checkbox" class="form-check-input unit-checkbox" data-unit="${unit.name}" data-price="${price}">
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="unit-label">${unit.name}<span class="unit-required">${unit.required ? '필수' : '선택'}</span></div>
+                        </div>
+                        <div class="col-sm-6 col-lg-2">
+                            <input type="number" class="form-control unit-quantity" placeholder="수량" min="0" value="0">
+                        </div>
+                        <div class="col-sm-6 col-lg-2">
+                            <div class="text-sm">단가</div>
+                            <div class="fw-semibold">${price}</div>
+                        </div>
+                        <div class="col-sm-6 col-lg-2">
+                            <div class="text-sm">금액</div>
+                            <div class="fw-semibold unit-amount">0</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="unit-specs text-muted small">${specItems}</div>
+                        </div>
+                    `;
+                    unitList.appendChild(unitRow);
+                });
+                unitSelection.style.display = 'block';
+            } else {
+                unitSelection.style.display = 'none';
+            }
+        });
+
+        unitList.addEventListener('input', (e) => {
+            if (e.target.classList.contains('unit-quantity')) {
+                const row = e.target.closest('.row');
+                const checkbox = row.querySelector('.unit-checkbox');
+                const quantity = parseFloat(e.target.value) || 0;
+                const price = parseFloat(checkbox.dataset.price);
+                const amountSpan = row.querySelector('.unit-amount');
+                amountSpan.textContent = (quantity * price).toFixed(2);
+            }
+        });
+
+        calcTotalBtn.addEventListener('click', () => {
+            let total = 0;
+            document.querySelectorAll('.unit-checkbox:checked').forEach(cb => {
+                const row = cb.closest('.row');
+                const amount = parseFloat(row.querySelector('.unit-amount').textContent) || 0;
+                total += amount;
+            });
+            totalAmount.textContent = total.toFixed(2);
+        });
+    </script>
+</body>
+</html>

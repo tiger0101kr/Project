@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Flask Excel Dashboard Training Slides</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        .slide {
+            width: 100%;
+            max-width: 1080px;
+            min-width: 720px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(15,23,42,0.96), rgba(13,17,23,0.92));
+            padding: 60px 70px;
+            box-shadow: 0 40px 120px rgba(0,0,0,0.35);
+            display: none;
+            flex-direction: column;
+        }
+        .slide.active {
+            display: flex;
+        }
+        h1, h2, h3 {
+            margin: 0 0 18px;
+            color: #f0f6fc;
+        }
+        h1 { font-size: 3rem; letter-spacing: -0.05em; }
+        h2 { font-size: 2rem; }
+        p, li {
+            line-height: 1.7;
+        }
+        ul { padding-left: 24px; }
+        li { margin-bottom: 10px; }
+        .footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #8b949e;
+            font-size: 0.95rem;
+        }
+        .bullet {
+            color: #58a6ff;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+        .controls {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+        }
+        button {
+            border: none;
+            border-radius: 999px;
+            background: rgba(90, 103, 216, 0.18);
+            color: #c9d1d9;
+            font-size: 1rem;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        button:hover { background: rgba(90, 103, 216, 0.32); }
+        .tagline {
+            color: #79c0ff;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="slide active" id="slide-1">
+            <h1>안녕하세요! Flask Excel 대시보드 소개</h1>
+            <h2>팀 교육 시간이에요</h2>
+            <p>오늘은 우리가 만든 데이터 업로드 대시보드에 대해 이야기해볼게요. 이건 Flask라는 웹 프레임워크를 사용해서 만든 앱인데요, 엑셀 파일을 올려서 데이터를 확인하고 분석할 수 있어요. 그리고 이걸 만드는 데 AI가 많이 도와줬어요!</p>
+            <p>쉽게 말하면, 엑셀 데이터를 웹에서 편하게 볼 수 있는 도구예요. AI와 함께 빠르고 재미있게 만들었답니다.</p>
+            <div class="tagline">AI랑 바이브코딩으로 뚝딱 만든 실전 프로젝트!</div>
+            <div class="footer"><span>슬라이드 1 / 9</span><span>만든 사람: AI랑 함께한 우리 팀</span></div>
+        </div>
+
+        <div class="slide" id="slide-2">
+            <h2>어떻게 시작할까? 개발 환경 준비</h2>
+            <p>이 앱을 돌리려면 먼저 컴퓨터에 몇 가지를 설치해야 해요. IT를 잘 모르시는 분들도 걱정 마세요, 단계별로 설명할게요!</p>
+            <ul>
+                <li><span class="bullet">●</span>우선 Python 3.14라는 프로그램이 필요해요. 이건 파이썬이라고 하는데, 코딩 언어예요. 웹사이트에서 다운로드 받아 설치하세요.</li>
+                <li><span class="bullet">●</span>그 다음 필요한 도구들: Flask(웹 앱 만드는 도구), pandas(데이터 다루는 라이브러리), openpyxl(엑셀 파일 읽는 도구). 이건 명령어로 설치할 수 있어요.</li>
+                <li><span class="bullet">●</span>데이터 저장소: SQLite라는 간단한 데이터베이스(DB)를 사용해요. 파일로 저장되니까 별도 설치 필요 없어요.</li>
+                <li><span class="bullet">●</span>실행 방법: 명령 프롬프트나 터미널에서 <code>python app.py</code>라고 치면 앱이 시작돼요. 그러면 웹 브라우저에서 볼 수 있어요!</li>
+            </ul>
+            <p>처음엔 복잡해 보이지만, 한 번 해보면 쉽답니다. 궁금한 점 있으면 물어보세요!</p>
+            <div class="footer"><span>슬라이드 2 / 9</span><span>환경 설정부터 실행까지</span></div>
+        </div>
+
+        <div class="slide" id="slide-3">
+            <h2>이 앱의 핵심 기능은 뭐예요?</h2>
+            <p>우리 앱은 데이터를 쉽게 업로드하고 볼 수 있게 만든 거예요. IT 초보자분들도 직관적으로 사용할 수 있어요!</p>
+            <ul>
+                <li><span class="bullet">●</span>엑셀 파일 업로드: 마우스로 파일을 끌어다 놓기만 하면 돼요. 드래그 앤 드롭이라고 하죠. 예전처럼 찾아서 선택할 필요 없어요.</li>
+                <li><span class="bullet">●</span>업로드 방식: 새 데이터를 올리면 기존 데이터가 모두 바뀌어요. 그래서 항상 최신 데이터만 보이죠.</li>
+                <li><span class="bullet">●</span>처음 상태: 아무것도 조회하지 않으면 표랑 그래프가 비어 있어요. 데이터를 보고 싶을 때만 검색하세요.</li>
+                <li><span class="bullet">●</span>필터링: 프로젝트, 공정, 설비, 라인, 메이커 같은 조건으로 데이터를 골라볼 수 있어요. 원하는 것만 볼 수 있죠.</li>
+            </ul>
+            <p>이 기능들 덕분에 엑셀 데이터를 웹에서 편하게 관리할 수 있어요. 복잡한 계산도 자동으로 해줍니다!</p>
+            <div class="footer"><span>슬라이드 3 / 9</span><span>주요 기능 설명</span></div>
+        </div>
+
+        <div class="slide" id="slide-4">
+            <h2>데이터가 어떻게 흘러가나요?</h2>
+            <p>데이터가 앱 안에서 어떻게 처리되는지 궁금하시죠? 단계별로 설명할게요. 어렵지 않아요!</p>
+            <ul>
+                <li><span class="bullet">●</span>첫 번째: 사용자가 엑셀 파일을 업로드해요. 드래그해서 놓으면 바로 올라가요.</li>
+                <li><span class="bullet">●</span>두 번째: 서버(컴퓨터)가 엑셀 파일을 읽어요. openpyxl이라는 도구로 셀 하나하나를 확인하죠.</li>
+                <li><span class="bullet">●</span>세 번째: 읽은 데이터를 SQLite 데이터베이스에 저장해요. 기존 데이터는 모두 지우고 새로 넣어요.</li>
+                <li><span class="bullet">●</span>마지막: 조회 버튼을 누르면 조건에 맞는 데이터만 골라서 표와 그래프로 보여줘요.</li>
+            </ul>
+            <p>이렇게 하면 데이터가 안전하게 저장되고, 필요할 때 빠르게 찾을 수 있어요. 예를 들어, 특정 프로젝트의 비용을 보려면 필터만 걸면 끝!</p>
+            <div class="footer"><span>슬라이드 4 / 9</span><span>데이터 처리 과정</span></div>
+        </div>
+
+        <div class="slide" id="slide-5">
+            <h2>데이터베이스 구조는 어떻게 돼요?</h2>
+            <p>데이터를 저장하는 곳은 '데이터베이스'라고 해요. 우리 앱은 SQLite를 써서 간단하게 파일로 저장해요. 어떤 정보가 들어가는지 볼까요?</p>
+            <ul>
+                <li><span class="bullet">●</span>테이블 이름: 그냥 'data'예요. 하나의 큰 표라고 생각하세요.</li>
+                <li><span class="bullet">●</span>꼭 필요한 컬럼들: ID(고유 번호), 프로젝트(어떤 프로젝트?), 공정(어떤 작업?), 설비(무슨 기계?), 라인(라인 번호), 유닛(단위), 메이커(만든 회사), 수량(얼마나?), 단가(가격), 금액(총 비용).</li>
+                <li><span class="bullet">●</span>추가 정보: PO년도(주문 연도), 사양1부터 사양10까지(세부 사항들).</li>
+                <li><span class="bullet">●</span>엑셀에 없는 컬럼은 빈 칸으로 채워요. 그래서 유연하게 쓸 수 있어요.</li>
+            </ul>
+            <p>이 구조 덕분에 다양한 데이터를 저장하고 검색할 수 있어요. 예를 들어, 특정 메이커의 제품만 보려면 필터를 걸면 돼요!</p>
+            <div class="footer"><span>슬라이드 5 / 9</span><span>DB 설계 설명</span></div>
+        </div>
+
+        <div class="slide" id="slide-6">
+            <h2>화면은 어떻게 생겼어요?</h2>
+            <p>우리 앱의 UI(사용자 인터페이스)는 아이폰처럼 예쁘고 쉬워요. 디자인도 중요하죠!</p>
+            <ul>
+                <li><span class="bullet">●</span>디자인: 아이폰 스타일의 유리 같은 카드 디자인이에요. 깔끔하고 현대적이에요.</li>
+                <li><span class="bullet">●</span>화면 구성: 크게 세 부분이에요 - 파일 업로드, 조건 검색, 결과 보기.</li>
+                <li><span class="bullet">●</span>처음 화면: 데이터를 아직 조회하지 않았으면 표랑 그래프 대신 "데이터를 조회해주세요" 같은 메시지가 나와요.</li>
+                <li><span class="bullet">●</span>계산 기능: 유닛을 선택하고 수량을 입력하면 자동으로 금액을 계산해줘요. 수학 계산 귀찮죠? 앱이 해줍니다!</li>
+            </ul>
+            <p>이렇게 만들었더니 사용하기 쉽고, 보기에도 좋아요. IT 초보자분들도 금방 익숙해지실 거예요.</p>
+            <div class="footer"><span>슬라이드 6 / 9</span><span>UI/디자인 설명</span></div>
+        </div>
+
+        <div class="slide" id="slide-7">
+            <h2>AI가 얼마나 도왔어요?</h2>
+            <p>이 프로젝트에서 AI가 큰 역할을 했어요. AI는 코딩을 도와주는 스마트한 도우미예요. 우리가 아이디어를 말하면 코드로 만들어줘요!</p>
+            <ul>
+                <li><span class="bullet">●</span>요구사항 분석: "이런 기능이 필요해요"라고 하면, 어떻게 만들지 계획을 세워줘요.</li>
+                <li><span class="bullet">●</span>데이터베이스 전환: 하드코딩된 데이터를 DB로 바꾸고, 업로드 기능을 추가했어요.</li>
+                <li><span class="bullet">●</span>UI 개선: 아이폰 스타일 디자인, 드래그 앤 드롭, 버그 수정까지 AI가 도와줬어요.</li>
+                <li><span class="bullet">●</span>교육 자료: 이 슬라이드도 AI가 만들었어요. 우리가 말한 내용을 바탕으로 정리했죠.</li>
+            </ul>
+            <p>AI 덕분에 빠르고 효율적으로 작업했어요. 예전엔 몇 날 며칠 걸릴 일을 하루 만에 끝냈어요!</p>
+            <div class="footer"><span>슬라이드 7 / 9</span><span>AI의 도움 설명</span></div>
+        </div>
+
+        <div class="slide" id="slide-8">
+            <h2>바이브코딩이 뭐예요?</h2>
+            <p>바이브코딩은 빠르고 재미있게 코딩하는 방식이에요. "바이브"는 느낌이나 분위기라는 뜻이죠. 그냥 아이디어대로 바로 만들어보는 거예요!</p>
+            <ul>
+                <li><span class="bullet">●</span>Agile 개발: 요구사항이 바뀌면 바로 반영해요. 기다리지 말고 즉시 수정!</li>
+                <li><span class="bullet">●</span>반복 개선: 코드 짜고, 디자인 보고, 바로 고쳐요. 완벽하지 않아도 괜찮아요.</li>
+                <li><span class="bullet">●</span>빠른 결정: 팀이 "이렇게 해보자" 하면 바로 시도해요. 검증하면서 발전시키죠.</li>
+                <li><span class="bullet">●</span>AI 협업: AI랑 같이 작업하니 생산성이 높아졌어요. 예를 들어, 디자인 아이디어를 AI가 코드로 바꿔줘요.</li>
+            </ul>
+            <p>이 방식으로 우리는 이 앱을 빠르게 완성했어요. 재미있고 효율적이에요. 여러분도 한번 해보세요!</p>
+            <div class="footer"><span>슬라이드 8 / 9</span><span>바이브코딩 소개</span></div>
+        </div>
+
+        <div class="slide" id="slide-9">
+            <h2>이제 다음은 뭐예요?</h2>
+            <p>이 앱은 이제 시작이에요. 더 발전시킬 수 있어요. 아이디어 있으신가요?</p>
+            <ul>
+                <li><span class="bullet">●</span>샘플 템플릿: 실제 사용할 엑셀 파일 예시를 만들어서 공유하세요. 처음 쓰는 분들이 편할 거예요.</li>
+                <li><span class="bullet">●</span>운영 배포: 실제 서버에 올리고, 누가 쓸 수 있는지 권한을 설정하세요. 보안이 중요해요.</li>
+                <li><span class="bullet">●</span>더 많은 그래프: 지금은 기본 그래프지만, 더 다양한 차트나 보고서를 추가할 수 있어요.</li>
+                <li><span class="bullet">●</span>AI 자동화: AI한테 "이런 기능 추가해줘"라고 하면 더 발전할 수 있어요. 예를 들어, 데이터 분석 자동화!</li>
+            </ul>
+            <p>함께 더 좋은 도구로 만들어봐요. 질문 있으시면 언제든 말씀하세요!</p>
+            <div class="footer"><span>슬라이드 9 / 9</span><span>미래 계획</span></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prev">Previous</button>
+        <button id="next">Next</button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        let currentIndex = 0;
+
+        function showSlide(index) {
+            slides.forEach((slide, idx) => {
+                slide.classList.toggle('active', idx === index);
+            });
+        }
+
+        document.getElementById('prev').addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+            showSlide(currentIndex);
+        });
+
+        document.getElementById('next').addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % slides.length;
+            showSlide(currentIndex);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight') {
+                currentIndex = (currentIndex + 1) % slides.length;
+                showSlide(currentIndex);
+            } else if (event.key === 'ArrowLeft') {
+                currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+                showSlide(currentIndex);
+            }
+        });
+    </script>
+</body>
+</html>
